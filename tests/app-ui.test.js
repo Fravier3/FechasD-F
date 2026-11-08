@@ -41,7 +41,7 @@ test('app startup and media UI: filters, add, edit, replay, confirmation, offlin
   assert.equal($('page-title').textContent,'Entretenimiento.');
   assert.match($('media-count').textContent,/2 de 2/);
   assert.match($('media-period').textContent,/30\/Nov\/2025 — 06\/Ene\/2026/);
-  assert.match(w.document.querySelector('.media-date-cell').textContent,/30\/Nov\/2025/);
+  assert.match(w.document.querySelector('.media-date-cell').textContent,/05\/Ene\/2026/);
   $('media-query').value='pelicula';$('media-query').dispatchEvent(new w.Event('input'));
   assert.match($('media-count').textContent,/1 de 2/);
   await $('sync').onclick();assert.equal($('media-query').value,'pelicula','background refresh preserves search');
@@ -56,12 +56,13 @@ test('app startup and media UI: filters, add, edit, replay, confirmation, offlin
   assert.equal(records.at(-1).df_media_views[0].platform,'Plex','Plex can be saved from the editor');
   w.document.querySelector('[data-media-edit="00000000-0000-0000-0000-000000000001"]').click();
   $('media-status').value='Viendo';$('media-status').dispatchEvent(new w.Event('change'));$('media-add-view').click();
+  assert.equal(w.document.querySelector('[data-view-last]').value,'');assert.equal(w.document.querySelector('[data-view-last]').disabled,true);
   const views=w.document.querySelectorAll('.media-view-row');assert.equal(views.length,2);views[1].querySelector('[data-view-start]').value='2026-10-26';
   assert.equal(views[0].querySelector('[data-view-start]').value,'2025-11-30','visual formatting never changes ISO input dates');
   assert.equal(views[0].querySelector('[data-view-start]').getAttribute('aria-label'),'Inicio');
   assert.equal(views[0].querySelector('[data-view-last]').getAttribute('aria-label'),'Finalizada');
   await $('media-form').onsubmit(new w.Event('submit',{cancelable:true}));
-  assert.equal(records.find(r=>r.id.endsWith('1')).df_media_views.length,2);assert.equal(records.length,3);
+  assert.ok(records.find(r=>r.id.endsWith('1')).df_media_views.every(v=>v.last_date===null));assert.equal(records.find(r=>r.id.endsWith('1')).df_media_views.length,2);assert.equal(records.length,3);
   const removeButton=()=>w.document.querySelector('[data-media-remove="00000000-0000-0000-0000-000000000003"]');
   let action=removeButton().onclick();assert.equal($('confirm-dialog').open,true);$('confirm-cancel').click();await action;assert.equal(records.length,3);
   action=removeButton().onclick();$('confirm-delete').click();await action;assert.equal(records.length,2);assert.match($('media-count').textContent,/2 de 2/);

@@ -40,6 +40,10 @@ declare item_id uuid; old_version integer;
 begin
  if not public.df_has_access() then raise exception 'Acceso no autorizado'; end if;
  if jsonb_typeof(p_views)<>'array' or jsonb_array_length(p_views)>200 or jsonb_array_length(p_views)=0 then raise exception 'Historial inválido'; end if;
+ if p_title->>'status' in ('Viendo','Pendiente') then
+  p_title=jsonb_set(p_title,'{completed_on}','null'::jsonb);
+  select jsonb_agg(jsonb_set(v,'{last_date}','null'::jsonb)) into p_views from jsonb_array_elements(p_views) v;
+ end if;
  if p_id is not null then
   select version into old_version from public.df_media_titles where id=p_id for update;
   if old_version is null or old_version is distinct from p_version then raise exception 'El título cambió en el otro teléfono. Cierra y vuelve a abrirlo.'; end if;
