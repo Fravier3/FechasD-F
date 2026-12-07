@@ -71,7 +71,7 @@ export function createMediaLibrary({api,canEdit,isOnline,person,toast,confirmDel
   const name=$('media-name').value.trim();if(!name){fail('Escribe primero el nombre del título.');return;}
   const request=++coverRequest;$('media-find-cover').disabled=true;$('media-cover-status').textContent='Buscando carátulas…';$('media-cover-options').innerHTML='';
   try{const options=await findCovers(name,$('media-edit-type').value);if(request!==coverRequest||!$('media-editor').open)return;$('media-cover-status').textContent=options.length?'Toca la carátula correcta. Esto no cambia tu título ni tus fechas.':'No se encontró una coincidencia. Prueba el nombre original o pega un enlace de imagen.';
-   $('media-cover-options').innerHTML=options.map((c,i)=>`<button type="button" data-cover="${i}"><img src="${esc(c.url)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(c.name)}<small>${esc(c.year)}</small></span></button>`).join('');
+   $('media-cover-options').innerHTML=options.map((c,i)=>`<button type="button" data-cover="${i}"><img src="${esc(c.url)}" alt="${esc(c.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${esc(c.name)}<small>${esc(c.year)}</small></span></button>`).join('');
    $('media-cover-options').querySelectorAll('[data-cover]').forEach(b=>b.onclick=()=>{const c=options[+b.dataset.cover];$('media-poster').value=c.url;$('media-poster-source').value=c.source;$('media-cover-status').textContent='Carátula seleccionada. Pulsa Guardar.';$('media-cover-options').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));});
   }catch(e){if(request===coverRequest)$('media-cover-status').textContent=e.message;}finally{if(request===coverRequest)$('media-find-cover').disabled=false;}
  }
@@ -90,5 +90,6 @@ export function createMediaLibrary({api,canEdit,isOnline,person,toast,confirmDel
  };
  async function remove(record){if(!record||working||!canEdit()||!await confirmDelete())return;lock(true);try{const result=await api(`df_media_titles?id=eq.${record.id}&version=eq.${record.version}`,{method:'DELETE'});if(!result?.length)throw Error('El título cambió en el otro teléfono. Actualiza antes de eliminar.');$('media-editor').close();current=null;working=false;await load();if($('media-library'))render($('content'));toast('Título y sus visualizaciones eliminados.');}catch(e){if($('media-editor').open)fail(e.message);else toast(e.message);}finally{lock(false);}}
  $('media-delete').onclick=()=>remove(current);
- return {load,render,open,isBusy:()=>working};
+ function clearPrivateCache(){titles=[];loaded=false;current=null;coverRequest++;storage.set('media',null);if($('media-editor').open)$('media-editor').close();}
+ return {load,render,open,clearPrivateCache,isBusy:()=>working};
 }
