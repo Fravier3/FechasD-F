@@ -61,7 +61,7 @@ async function sync({silent=false}={}){
   loading=true;setStatus('Sincronizando…');
   try{
     const allowed=await api('rpc/df_has_access',{method:'POST',body:{}});
-    if(allowed!==true){verified=false;online=false;events=[];details=[];access='';store.set('access','');renderAccess('Escribe el código para entrar a su espacio.');return;}
+    if(allowed!==true){verified=false;online=false;events=[];details=[];access='';store.set('access','');store.set('snapshot',null);media.clearPrivateCache();renderAccess('Escribe el código para entrar a su espacio.');return;}
     const [remoteEvents,remoteDetails]=await Promise.all([api('df_events?select=*&order=start_date.asc,created_at.asc'),api('df_details?select=*&order=sort_order.asc,created_at.asc')]);
     events=remoteEvents;details=remoteDetails;verified=true;online=true;lastSync=Date.now();
     await media.load();
